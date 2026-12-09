@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Королева наук</title>
+<meta name="description" content="Интерактивный проект о физике: сторис про королеву Физику, 3D-кубик, карточки и мини-игры.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f6ff;--ink:#0b1233;--blue:#1d3bd1;--deep:#0b1233;--sun:#ffd23f;--red:#ff5a4e;--green:#2fbf71;--card:#fff;--line:#d7dcf5;--mut:#4a5280}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b1233;--ink:#eef1ff;--card:#16205a;--line:#2b3880;--mut:#aab3e8}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+button{font-family:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h2{font-size:clamp(28px,3.6vw,44px);margin-bottom:8px}
+.lead{color:var(--mut);max-width:44em;margin:0 0 26px}
+.btn{font:800 17px Manrope,sans-serif;border:0;border-radius:999px;padding:14px 26px;min-height:48px;background:var(--sun);color:#0b1233;cursor:pointer;box-shadow:0 5px 0 #c99a00;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a00}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden;padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,72px)}
+.hero h1 b{color:var(--sun);display:inline-block;animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 28px rgba(255,210,63,.7)}}
+.hero p{font-size:18px;max-width:30em;opacity:.92}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.story-ring{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;cursor:pointer;padding:0;margin-bottom:22px;font-weight:800}
+.story-ring i{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(var(--sun),var(--red),var(--green),var(--sun));animation:spin 4s linear infinite;display:block}
+.story-ring i svg{width:100%;height:100%;border-radius:50%;background:var(--deep);border:3px solid var(--blue);animation:spin 4s linear infinite reverse;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stage{height:400px;display:grid;place-items:center;perspective:900px;position:relative}
+.cube{width:190px;height:190px;position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-36deg);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.idle{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -16px}}
+.face{position:absolute;inset:0;border-radius:22px;background:#fff;color:var(--blue);display:grid;place-items:center;text-align:center;padding:14px;font:800 18px/1.15 Unbounded,sans-serif;border:4px solid var(--sun);box-shadow:inset 0 -18px 30px rgba(29,59,209,.14)}
+.face span{display:block;font-size:46px;color:var(--red);margin-bottom:6px}
+.f1{transform:translateZ(95px)}.f2{transform:rotateY(90deg) translateZ(95px)}.f3{transform:rotateX(90deg) translateZ(95px)}.f4{transform:rotateY(180deg) translateZ(95px)}.f5{transform:rotateY(-90deg) translateZ(95px)}.f6{transform:rotateX(-90deg) translateZ(95px)}
+.shadow{position:absolute;bottom:40px;width:220px;height:30px;border-radius:50%;background:rgba(0,0,20,.35);filter:blur(10px);animation:sh 4s ease-in-out infinite}
+@keyframes sh{50%{transform:scale(.8);opacity:.6}}
+.result{margin-top:18px;background:rgba(255,255,255,.12);border-radius:16px;padding:16px 18px;min-height:70px}
+.result b{color:var(--sun)}
+.wave{display:block;width:100%;height:60px;margin-bottom:-1px}
+.wave path{fill:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 18px 30px rgba(29,59,209,.18)}
+.card.hit{outline:4px solid var(--sun);animation:pop .6s}
+@keyframes pop{40%{transform:scale(1.05)}}
+.card svg{display:block;width:100%;height:170px;background:var(--blue)}
+.card .in{padding:18px 20px 22px}
+.card h3{font-size:19px;margin-bottom:8px}
+.num{display:inline-block;background:var(--red);color:#fff;border-radius:999px;font:800 13px Manrope;padding:3px 10px;margin-bottom:10px}
+.card p{margin:0}
+.float{animation:fl 3s ease-in-out infinite}
+.spin{animation:spin 8s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:800;cursor:pointer}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.game{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.side{background:var(--blue);color:#fff;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:8px}
+.side .big{font:800 44px Unbounded;color:var(--sun)}
+.q h3{font-size:22px;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{font:600 16px Manrope;text-align:left;padding:14px 16px;min-height:48px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s}
+.opt:hover{border-color:var(--blue);transform:translateX(4px)}
+.opt.ok{background:var(--green);border-color:var(--green);color:#fff}
+.opt.no{background:var(--red);border-color:var(--red);color:#fff;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:14px;min-height:48px;color:var(--mut)}
+#kitchen{width:100%;height:auto;display:block;border-radius:16px}
+#kitchen .obj{cursor:pointer;transition:transform .2s;transform-box:fill-box;transform-origin:center}
+#kitchen .obj:hover{transform:scale(1.08)}
+#kitchen .found .ring{opacity:1}
+.ring{opacity:0;transition:opacity .3s}
+#catch{width:100%;height:340px;display:block;border-radius:16px;background:linear-gradient(#8fd0ff,#d9f1ff);touch-action:none}
+.tank{position:relative;height:300px;border-radius:16px;overflow:hidden;background:linear-gradient(#e8f6ff 0 35%,#4f7cff 35%,#1d3bd1)}
+.item{position:absolute;left:50%;top:20px;font-size:64px;translate:-50% 0;transition:top 1.1s cubic-bezier(.3,.7,.4,1)}
+.item.drop-float{top:66px;animation:bobw 2s ease-in-out 1.1s infinite}
+.item.drop-sink{top:220px}
+@keyframes bobw{50%{translate:-50% 6px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.crown{width:100%;max-width:260px;margin:0 auto;height:auto}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--blue);color:#fff}
+td[contenteditable]{background:color-mix(in srgb,var(--sun) 16%,var(--card))}
+.stories{position:fixed;inset:0;z-index:50;background:rgba(5,9,30,.92);display:grid;place-items:center;padding:12px}
+.sframe{position:relative;width:min(420px,100%);aspect-ratio:9/16;max-height:calc(100svh - 24px);border-radius:24px;overflow:hidden;color:#fff;transition:background .6s}
+.bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+.bars i{flex:1;height:4px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.shead{position:absolute;top:26px;left:14px;right:14px;display:flex;align-items:center;gap:10px;z-index:3;font-weight:800}
+.shead .av{width:36px;height:36px;border-radius:50%;background:var(--sun)}
+.sclose{margin-left:auto;background:none;border:0;color:#fff;font-size:30px;cursor:pointer;width:44px;height:44px}
+.sart{position:absolute;inset:0;width:100%;height:100%}
+.stext{position:absolute;left:20px;right:20px;bottom:28px;z-index:2}
+.stext h3{font-size:clamp(24px,6vw,32px);margin-bottom:8px}
+.stext p{margin:0;font-size:17px}
+.tapL,.tapR{position:absolute;top:70px;bottom:0;width:40%;z-index:2;background:none;border:0;cursor:pointer}
+.tapL{left:0}.tapR{right:0}
+.sart .rise{animation:rise .8s both}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+footer{background:var(--deep);color:#c7cdf5;font-size:14px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.game{grid-template-columns:1fr}}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.stage{height:280px}.cube{width:150px;height:150px}.f1{transform:translateZ(75px)}.f2{transform:rotateY(90deg) translateZ(75px)}.f3{transform:rotateX(90deg) translateZ(75px)}.f4{transform:rotateY(180deg) translateZ(75px)}.f5{transform:rotateY(-90deg) translateZ(75px)}.f6{transform:rotateX(-90deg) translateZ(75px)}.face{font-size:14px}.face span{font-size:34px}.grid{grid-template-columns:1fr}table{font-size:13px}th,td{padding:8px 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stories" id="stories" hidden>
+ <div class="sframe" id="sframe">
+  <div class="bars" id="bars"></div>
+  <div class="shead"><span class="av"></span><span>королева_физика</span><button class="sclose" id="sclose" aria-label="Закрыть">×</button></div>
+  <svg class="sart" id="sart" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="stext"><h3 id="sh"></h3><p id="sp"></p></div>
+  <button class="tapL" id="tapL" aria-label="Назад"></button><button class="tapR" id="tapR" aria-label="Дальше"></button>
+ </div>
+</div>
+<canvas id="confetti"></canvas>
+<section class="band hero">
+<canvas id="sky"></canvas>
+<div class="wrap">
+<div>
+<button class="story-ring" id="openStory"><i><svg viewBox="0 0 60 60"><path d="M14 40 L11 18 L22 28 L30 12 L38 28 L49 18 L46 40Z" fill="#ffd23f"/><circle cx="30" cy="30" r="3" fill="#ff5a4e"/></svg></i>Сторис королевы</button>
+<h1>Физика:<br><b>королева наук</b></h1>
+<p>Бросьте кубик. Выпавшая грань покажет одну сторону физики. Потом сыграйте в четыре мини-игры и соберите корону.</p>
+<div class="row"><button class="btn" id="roll">🎲 Бросить кубик</button><a class="btn ghost" href="#games" style="text-decoration:none">Играть</a></div>
+<div class="result" id="res">Кубик ждет. Нажмите кнопку!</div>
+</div>
+<div class="stage"><div class="shadow"></div>
+<div class="idle" id="idle"><div class="cube" id="cube">
+<div class="face f1"><div><span>1</span>Опишите</div></div>
+<div class="face f2"><div><span>2</span>Сравните</div></div>
+<div class="face f3"><div><span>3</span>Объясните</div></div>
+<div class="face f4"><div><span>4</span>Расскажите</div></div>
+<div class="face f5"><div><span>5</span>Проанали&shy;зируйте</div></div>
+<div class="face f6"><div><span>6</span>Подведите итоги</div></div>
+</div></div></div>
+</div>
+</section>
+<svg class="wave" viewBox="0 0 1200 60" preserveAspectRatio="none" style="background:var(--blue)"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z"/></svg>
+<section class="band"><div class="wrap">
+<h2>Шесть граней физики</h2>
+<p class="lead">Каждая грань кубика это отдельный взгляд на науку. Выпавшая карточка подсвечивается желтым.</p>
+<div class="grid" id="cards"></div>
+</div></section>
+<section class="band" id="games" style="padding-top:0"><div class="wrap">
+<h2>Мини-игры</h2>
+<p class="lead">Каждая победа добавляет камень на корону королевы. Соберите все четыре.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="game">
+ <div class="panel" id="gq"><div class="q"><h3 id="qt"></h3><div class="opts" id="qo"></div><div class="fb" id="fb"></div><button class="btn" id="qnext" hidden>Дальше →</button></div></div>
+ <div class="panel" id="gk" hidden>
+  <svg id="kitchen" viewBox="0 0 600 340">
+   <rect width="600" height="340" fill="#ffe9a8"/><rect y="250" width="600" height="90" fill="#e0a868"/><rect x="0" y="170" width="260" height="80" fill="#fff"/><rect x="0" y="170" width="260" height="10" fill="#c99a00"/>
+   <g class="obj" data-k="0"><rect x="60" y="150" width="70" height="20" fill="#333"/><path d="M70 150 Q70 100 95 100 Q120 100 120 150Z" fill="#ff5a4e"/><path d="M120 120 L145 108" stroke="#ff5a4e" stroke-width="8"/><path class="float" d="M140 95 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="4" fill="none"/><circle class="ring" cx="95" cy="125" r="52" fill="none" stroke="#2fbf71" stroke-width="5"/></g>
+   <g class="obj" data-k="1"><path d="M300 0 V40" stroke="#333" stroke-width="3"/><path d="M270 70 Q300 30 330 70Z" fill="#1d3bd1"/><circle cx="300" cy="76" r="12" fill="#ffd23f"/><circle class="ring" cx="300" cy="60" r="44" fill="none" stroke="#2fbf71" stroke-width="5"/></g>
+   <g class="obj" data-k="2"><rect x="480" y="70" width="100" height="180" rx="10" fill="#fff" stroke="#bbb" stroke-width="3"/><path d="M480 140 H580" stroke="#bbb" stroke-width="3"/><rect x="565" y="95" width="6" height="30" fill="#999"/><text x="510" y="200" font-size="32">❄</text><circle class="ring" cx="530" cy="160" r="96" fill="none" stroke="#2fbf71" stroke-width="5"/></g>
+   <g class="obj" data-k="3"><rect x="340" y="90" width="110" height="70" rx="6" fill="#0b1233"/><rect x="348" y="98" width="94" height="54" fill="#4f7cff"/><path d="M360 140 l20 -20 l15 12 l25 -25" stroke="#ffd23f" stroke-width="4" fill="none"/><circle class="ring" cx="395" cy="125" r="62" fill="none" stroke="#2fbf71" stroke-width="5"/></g>
+   <g class="obj" data-k="4"><rect x="180" y="120" width="40" height="50" rx="4" fill="rgba(120,200,255,.6)" stroke="#fff" stroke-width="2"/><rect x="180" y="135" width="40" height="35" fill="rgba(79,124,255,.5)"/><path d="M195 100 L205 135" stroke="#999" stroke-width="4"/><path d="M205 135 L214 165" stroke="#999" stroke-width="4"/><circle class="ring" cx="200" cy="140" r="40" fill="none" stroke="#2fbf71" stroke-width="5"/></g>
+  </svg>
+  <div class="fb" id="kfb">Найдите на кухне пять предметов, где спряталась физика. Нажимайте на них!</div>
+ </div>
+ <div class="panel" id="ga" hidden>
+  <canvas id="catch"></canvas>
+  <div class="row" style="margin-top:14px"><button class="btn" id="astart">Старт</button><span id="ainfo">Ловите яблоки Ньютона корзиной. Двигайте мышью, пальцем или стрелками. Яблоки падают все быстрее, ведь это ускорение свободного падения!</span></div>
+ </div>
+ <div class="panel" id="gs" hidden>
+  <div class="tank"><div class="item" id="sitem">🪵</div></div>
+  <div class="fb" id="sfb">Утонет или будет плавать? Вспомните закон Архимеда.</div>
+  <div class="two"><button class="btn" data-a="1">Плавает</button><button class="btn" data-a="0" style="background:var(--red);box-shadow:0 5px 0 #b33">Тонет</button></div>
+ </div>
+ <div class="side">
+  <svg class="crown" viewBox="0 0 280 210" id="crown"></svg>
+  <div class="big" id="gscore">0 / 4</div>
+  <div id="gtxt">Выиграйте игры, чтобы собрать камни</div>
+  <div id="gsub" style="opacity:.85;font-size:14px"></div>
+ </div>
+</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Таблица группы</h2>
+<p class="lead">Задание 71 просит записать ответы в таблицу. Желтые клетки можно редактировать прямо здесь.</p>
+<div class="scroll"><table><thead><tr><th>Грань</th><th>Сторона физики</th><th>Наш ответ</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+<footer class="band"><div class="wrap">Групповой проект по русскому языку, задание 71. Тема: «портрет» физики как науки.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>
